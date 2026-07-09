@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DataClean Pro — Full-Stack Data Cleaning Application</title>
+  <meta name="description" content="Professional data cleaning and management application. Upload, edit, clean, and export your CSV data with powerful automated tools.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ── Loading Overlay ─────────────────────────────────────── -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loading-text">Processing...</div>
+</div>
+
+<!-- ── Toast Container ─────────────────────────────────────── -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ── App Layout ───────────────────────────────────────────── -->
+<div class="app-layout">
+
+  <!-- ── Sidebar ────────────────────────────────────────────── -->
+  <nav class="sidebar" id="sidebar">
+    <!-- Logo -->
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🧹</div>
+      <div>
+        <div class="sidebar-logo-text">Data<span>Clean</span> Pro</div>
+        <div style="font-size:10px;color:var(--text-muted)">v2.0 Full Stack</div>
+      </div>
+    </div>
+
+    <!-- Main Navigation -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Main</div>
+      <div class="nav-item" data-page="dashboard" onclick="Router.navigate('dashboard')">
+        <span class="nav-icon">📊</span><span class="nav-label">Dashboard</span>
+      </div>
+      <div class="nav-item" data-page="upload" onclick="Router.navigate('upload')">
+        <span class="nav-icon">📤</span><span class="nav-label">Upload CSV</span>
+      </div>
+      <div class="nav-item" data-page="data" onclick="Router.navigate('data')">
+        <span class="nav-icon">📋</span><span class="nav-label">Data Table</span>
+      </div>
+    </div>
+
+    <!-- Tools -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Tools</div>
+      <div class="nav-item" data-page="cleaning" onclick="Router.navigate('cleaning')">
+        <span class="nav-icon">🧹</span><span class="nav-label">Data Cleaning</span>
+      </div>
+      <div class="nav-item" data-page="report" onclick="Router.navigate('report')">
+        <span class="nav-icon">📈</span><span class="nav-label">Quality Report</span>
+      </div>
+    </div>
+
+    <!-- Datasets -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Datasets</div>
+      <div id="sidebar-datasets">
+        <div style="padding:10px 20px;font-size:12px;color:var(--text-muted)">No datasets loaded</div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="sidebar-footer">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+        <span class="status-dot green"></span>
+        <span style="font-size:12px;font-weight:500">Server Online</span>
+      </div>
+      <div>SQLite Database</div>
+      <div style="margin-top:4px;color:var(--accent-blue)">DataClean Pro 2.0</div>
+    </div>
+  </nav>
+
+  <!-- ── Main Content ────────────────────────────────────────── -->
+  <div class="main-content">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div>
+        <div class="header-title" id="header-title">📊 Dashboard</div>
+        <div class="header-subtitle" id="header-subtitle">Overview of your data quality</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary btn-sm" onclick="Router.navigate('upload')" id="upload-csv-btn">
+          📤 Upload CSV
+        </button>
+        <button class="btn btn-success btn-sm" onclick="downloadFile('csv')" id="download-csv-btn">
+          ⬇️ CSV
+        </button>
+        <button class="btn btn-indigo btn-sm" onclick="downloadFile('excel')">
+          📊 Excel
+        </button>
+        <button class="btn btn-purple btn-sm" onclick="downloadFile('pdf')" id="download-report-btn">
+          📄 PDF Report
+        </button>
+      </div>
+    </header>
+
+    <!-- ════════════════════════════════════════════════════════
+         PAGE: DASHBOARD
+         ════════════════════════════════════════════════════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-content">
+
+        <!-- Empty state -->
+        <div id="dashboard-empty" style="display:none">
+          <div class="empty-state" style="padding:80px 24px">
+            <div class="empty-icon">🧹</div>
+            <div class="empty-title">Welcome to DataClean Pro</div>
+            <div class="empty-text" style="margin-bottom:24px">Upload a CSV file to get started with data cleaning.</div>
+            <button class="btn btn-primary" onclick="Router.navigate('upload')">📤 Upload CSV File</button>
+          </div>
+        </div>
+
+        <!-- Dashboard content -->
+        <div id="dashboard-content">
+
+          <!-- KPI Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card blue">
+              <div class="kpi-icon">📊</div>
+              <div class="kpi-value" id="kpi-total">0</div>
+              <div class="kpi-label">Total Records</div>
+            </div>
+            <div class="kpi-card amber">
+              <div class="kpi-icon">🔁</div>
+              <div class="kpi-value" id="kpi-dups">0</div>
+              <div class="kpi-label">Duplicate Records</div>
+            </div>
+            <div class="kpi-card red">
+              <div class="kpi-icon">❓</div>
+              <div class="kpi-value" id="kpi-missing">0</div>
+              <div class="kpi-label">Missing Values</div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-icon">✅</div>
+              <div class="kpi-value" id="kpi-clean">0</div>
+              <div class="kpi-label">Clean Records</div>
+            </div>
+          </div>
+
+          <!-- Charts -->
+          <div class="charts-grid">
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div class="chart-card-title">Data Quality Overview</div>
+              </div>
+              <div class="chart-container" style="height:220px">
+                <canvas id="quality-chart"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div class="chart-card-title">Column Completeness</div>
+                <button class="btn btn-ghost btn-sm" onclick="Dashboard.load()">🔄 Refresh</button>
+              </div>
+              <div class="chart-container" style="height:220px">
+                <canvas id="completeness-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom row -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+            <!-- Column Stats -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📋 Column Completeness</div>
+              </div>
+              <div class="card-body" id="column-stats-list" style="max-height:340px;overflow-y:auto">
+              </div>
+            </div>
+
+            <!-- Recent Cleaning Log -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">⚡ Recent Activity</div>
+                <button class="btn btn-ghost btn-sm" onclick="Router.navigate('cleaning')">Clean Data →</button>
+              </div>
+              <div class="card-body" id="recent-logs" style="max-height:340px;overflow-y:auto">
+              </div>
+            </div>
+
+          </div><!-- /bottom row -->
+
+          <!-- Quick Actions -->
+          <div class="card" style="margin-top:16px">
+            <div class="card-header">
+              <div class="card-title">⚡ Quick Actions</div>
+            </div>
+            <div class="card-body" style="display:flex;flex-wrap:wrap;gap:12px">
+              <button class="btn btn-primary" onclick="Router.navigate('upload')" id="quick-upload">📤 Upload CSV</button>
+              <button class="btn btn-outline" onclick="Router.navigate('data')" id="quick-data">📋 View Data Table</button>
+              <button class="btn btn-warning" onclick="Cleaning.run('run_all', {}, null)" id="quick-clean">⚡ Run All Cleaning</button>
+              <button class="btn btn-success" onclick="downloadFile('csv')" id="quick-download-csv">⬇️ Download CSV</button>
+              <button class="btn btn-indigo" onclick="downloadFile('excel')" id="quick-download-excel">📊 Download Excel</button>
+              <button class="btn btn-purple" onclick="Router.navigate('report')" id="quick-report">📈 Quality Report</button>
+            </div>
+          </div>
+
+        </div><!-- /dashboard-content -->
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         PAGE: UPLOAD
+         ════════════════════════════════════════════════════════ -->
+    <div class="page" id="page-upload">
+      <div class="page-content">
+        <div style="max-width:800px;margin:0 auto">
+
+          <div class="section-title">Upload Dataset</div>
+
+          <!-- Upload Zone -->
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" id="file-input" accept=".csv">
+            <span class="upload-icon">📁</span>
+            <div class="upload-title">Drop your CSV file here</div>
+            <div class="upload-subtitle">or click to browse from your computer</div>
+            <span class="upload-hint">📝 CSV files only &bull; Max 50MB</span>
+          </div>
+
+          <!-- Preview Section -->
+          <div id="upload-preview-section" style="display:none;margin-top:24px">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">👀 Data Preview</div>
+                <div id="upload-info" style="font-size:12px;color:var(--text-muted)"></div>
+              </div>
+              <div class="card-body" style="padding:0">
+                <div class="preview-table-wrap">
+                  <table class="preview-table">
+                    <thead id="preview-thead"></thead>
+                    <tbody id="preview-tbody"></tbody>
+                  </table>
+                </div>
+                <div style="padding:14px 16px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end">
+                  <span style="font-size:12px;color:var(--text-muted);align-self:center">Showing first 10 rows</span>
+                  <button class="btn btn-primary" onclick="Router.navigate('data')" id="go-to-table-btn">
+                    📋 View Full Table →
+                  </button>
+                  <button class="btn btn-warning" onclick="Cleaning.run('run_all', {}, null)" id="auto-clean-btn">
+                    ⚡ Auto Clean
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tips -->
+          <div class="card" style="margin-top:20px">
+            <div class="card-header"><div class="card-title">💡 Tips</div></div>
+            <div class="card-body">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div style="display:flex;gap:10px;align-items:flex-start">
+                  <span style="font-size:20px">📧</span>
+                  <div><div style="font-weight:600;font-size:13px">Email Columns</div><div style="font-size:12px;color:var(--text-muted)">Name columns "email" or "mail" for automatic validation</div></div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start">
+                  <span style="font-size:20px">📱</span>
+                  <div><div style="font-weight:600;font-size:13px">Phone Columns</div><div style="font-size:12px;color:var(--text-muted)">Name columns "phone", "tel", or "mobile" for normalization</div></div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start">
+                  <span style="font-size:20px">📅</span>
+                  <div><div style="font-weight:600;font-size:13px">Date Columns</div><div style="font-size:12px;color:var(--text-muted)">Various date formats are auto-detected and standardized</div></div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start">
+                  <span style="font-size:20px">🔢</span>
+                  <div><div style="font-weight:600;font-size:13px">Numeric Data</div><div style="font-size:12px;color:var(--text-muted)">Use "Convert Types" to auto-detect numbers from strings</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         PAGE: DATA TABLE
+         ════════════════════════════════════════════════════════ -->
+    <div class="page" id="page-data">
+
+      <!-- Bulk Action Bar -->
+      <div id="bulk-bar" style="display:none;align-items:center;gap:12px;padding:10px 20px;background:rgba(59,130,246,0.12);border-bottom:1px solid rgba(59,130,246,0.25)">
+        <span style="font-size:13px"><strong id="bulk-count">0</strong> rows selected</span>
+        <button class="btn btn-danger btn-sm" onclick="DataTable.deleteSelected()" id="bulk-delete-btn">🗑 Delete Selected</button>
+        <button class="btn btn-ghost btn-sm" onclick="State.selectedRows.clear();DataTable.renderTable();DataTable.updateBulkBar()">✕ Clear Selection</button>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="table-search" placeholder="Search all columns..."
+              oninput="onSearchInput(this.value)" autocomplete="off">
+          </div>
+          <select class="form-select" id="filter-col-select">
+            <option value="">All columns</option>
+          </select>
+          <input type="text" class="form-input" id="filter-val-input" placeholder="Filter value..."
+            style="width:140px" onkeydown="if(event.key==='Enter')DataTable.applyFilter()">
+          <button class="btn btn-ghost btn-sm" onclick="DataTable.applyFilter()" id="apply-filter-btn">🔽 Filter</button>
+          <button class="btn btn-ghost btn-sm" id="toggle-dups" onclick="DataTable.toggleDups()">🔁 Dups</button>
+          <button class="btn btn-ghost btn-sm" id="toggle-missing" onclick="DataTable.toggleMissing()">❓ Missing</button>
+          <button class="btn btn-outline btn-sm" onclick="DataTable.clearFilters()" id="clear-filters-btn">✕ Clear</button>
+        </div>
+        <div class="toolbar-right">
+          <select class="form-select" id="per-page-select">
+            <option value="25">25 / page</option>
+            <option value="50">50 / page</option>
+            <option value="100">100 / page</option>
+          </select>
+          <button class="btn btn-success btn-sm" onclick="AddRecord.open()" id="add-record-btn">➕ Add Record</button>
+          <button class="btn btn-primary btn-sm" onclick="DataTable.load()" id="refresh-table-btn">🔄 Refresh</button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrapper">
+        <table id="data-table">
+          <thead id="data-thead"></thead>
+          <tbody id="data-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination">
+        <div class="pagination-info" id="pagination-info">No records</div>
+        <div id="pagination" style="display:flex;gap:6px;align-items:center"></div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         PAGE: CLEANING
+         ════════════════════════════════════════════════════════ -->
+    <div class="page" id="page-cleaning">
+      <div class="page-content">
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <div class="section-title" style="margin-bottom:0">🧹 Data Cleaning Operations</div>
+          <button class="btn btn-primary" onclick="Cleaning.run('run_all', {}, 'card-run-all')" id="run-all-btn">
+            ⚡ Run All Cleaning Operations
+          </button>
+        </div>
+
+        <div class="cleaning-grid">
+
+          <!-- Remove Duplicates -->
+          <div class="clean-card" id="card-dups">
+            <div class="clean-card-icon" style="background:rgba(245,158,11,0.15);color:var(--accent-amber)">🔁</div>
+            <div class="clean-card-title">Remove Duplicates</div>
+            <div class="clean-card-desc">Detect and delete exact duplicate rows from the dataset.</div>
+            <button class="btn btn-warning btn-sm" onclick="Cleaning.run('remove_duplicates', {}, 'card-dups')" id="btn-remove-dups">
+              🗑 Remove Duplicates
+            </button>
+            <div class="clean-card-result" id="result-dups"></div>
+          </div>
+
+          <!-- Handle Missing Values -->
+          <div class="clean-card" id="card-missing">
+            <div class="clean-card-icon" style="background:rgba(239,68,68,0.15);color:var(--accent-red)">❓</div>
+            <div class="clean-card-title">Handle Missing Values</div>
+            <div class="clean-card-desc">Fill empty cells or remove rows with missing data.</div>
+            <button class="btn btn-danger btn-sm" onclick="Cleaning.openMissingDialog()" id="btn-handle-missing">
+              🔧 Configure & Run
+            </button>
+            <div class="clean-card-result" id="result-missing"></div>
+          </div>
+
+          <!-- Trim Whitespace -->
+          <div class="clean-card" id="card-spaces">
+            <div class="clean-card-icon" style="background:rgba(99,102,241,0.15);color:var(--accent-indigo)">✂️</div>
+            <div class="clean-card-title">Trim Extra Spaces</div>
+            <div class="clean-card-desc">Remove leading/trailing whitespace from all text values.</div>
+            <button class="btn btn-indigo btn-sm" onclick="Cleaning.run('trim_whitespace', {}, 'card-spaces')" id="btn-trim-spaces">
+              ✂️ Trim Spaces
+            </button>
+            <div class="clean-card-result" id="result-spaces"></div>
+          </div>
+
+          <!-- Fix Dates -->
+          <div class="clean-card" id="card-dates">
+            <div class="clean-card-icon" style="background:rgba(6,182,212,0.15);color:var(--accent-cyan)">📅</div>
+            <div class="clean-card-title">Fix Date Formats</div>
+            <div class="clean-card-desc">Standardize all date values to YYYY-MM-DD format.</div>
+            <button class="btn btn-ghost btn-sm" style="border-color:var(--accent-cyan);color:var(--accent-cyan)"
+              onclick="Cleaning.run('fix_dates', {}, 'card-dates')" id="btn-fix-dates">
+              📅 Fix Dates
+            </button>
+            <div class="clean-card-result" id="result-dates"></div>
+          </div>
+
+          <!-- Normalize Phones -->
+          <div class="clean-card" id="card-phones">
+            <div class="clean-card-icon" style="background:rgba(16,185,129,0.15);color:var(--accent-green)">📱</div>
+            <div class="clean-card-title">Normalize Phone Numbers</div>
+            <div class="clean-card-desc">Standardize phone number formats in phone/tel/mobile columns.</div>
+            <button class="btn btn-success btn-sm" onclick="Cleaning.run('normalize_phones', {}, 'card-phones')" id="btn-normalize-phones">
+              📱 Normalize
+            </button>
+            <div class="clean-card-result" id="result-phones"></div>
+          </div>
+
+          <!-- Validate Emails -->
+          <div class="clean-card" id="card-emails">
+            <div class="clean-card-icon" style="background:rgba(59,130,246,0.15);color:var(--accent-blue)">📧</div>
+            <div class="clean-card-title">Validate Email Addresses</div>
+            <div class="clean-card-desc">Flag invalid emails with [INVALID] prefix in email columns.</div>
+            <button class="btn btn-primary btn-sm" onclick="Cleaning.run('validate_emails', {}, 'card-emails')" id="btn-validate-emails">
+              ✅ Validate Emails
+            </button>
+            <div class="clean-card-result" id="result-emails"></div>
+          </div>
+
+          <!-- Convert Types -->
+          <div class="clean-card" id="card-types">
+            <div class="clean-card-icon" style="background:rgba(139,92,246,0.15);color:var(--accent-purple)">🔄</div>
+            <div class="clean-card-title">Convert Data Types</div>
+            <div class="clean-card-desc">Auto-detect and convert numeric strings to numbers.</div>
+            <button class="btn btn-purple btn-sm" onclick="Cleaning.run('convert_types', {}, 'card-types')" id="btn-convert-types">
+              🔄 Convert Types
+            </button>
+            <div class="clean-card-result" id="result-types"></div>
+          </div>
+
+          <!-- Run All -->
+          <div class="clean-card" id="card-run-all" style="border-color:rgba(59,130,246,0.3);background:rgba(59,130,246,0.05)">
+            <div class="clean-card-icon" style="background:var(--grad-blue);color:#fff">⚡</div>
+            <div class="clean-card-title">Run All Operations</div>
+            <div class="clean-card-desc">Execute all cleaning operations in one click: duplicates, spaces, dates, phones, and email validation.</div>
+            <button class="btn btn-primary btn-sm" onclick="Cleaning.run('run_all', {}, 'card-run-all')" id="btn-run-all">
+              ⚡ Run All Now
+            </button>
+            <div class="clean-card-result" id="result-run-all"></div>
+          </div>
+
+        </div><!-- /cleaning-grid -->
+
+        <!-- Stats after cleaning -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📊 Current Data Stats</div>
+            <button class="btn btn-ghost btn-sm" onclick="Dashboard.load()">🔄 Refresh</button>
+          </div>
+          <div class="card-body">
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+              <div style="text-align:center;padding:14px;background:var(--bg-secondary);border-radius:var(--radius)">
+                <div style="font-size:24px;font-weight:800;color:var(--accent-blue)" id="clean-kpi-total">—</div>
+                <div style="font-size:11px;color:var(--text-muted)">Total Records</div>
+              </div>
+              <div style="text-align:center;padding:14px;background:var(--bg-secondary);border-radius:var(--radius)">
+                <div style="font-size:24px;font-weight:800;color:var(--accent-amber)" id="clean-kpi-dups">—</div>
+                <div style="font-size:11px;color:var(--text-muted)">Duplicates</div>
+              </div>
+              <div style="text-align:center;padding:14px;background:var(--bg-secondary);border-radius:var(--radius)">
+                <div style="font-size:24px;font-weight:800;color:var(--accent-red)" id="clean-kpi-missing">—</div>
+                <div style="font-size:11px;color:var(--text-muted)">Missing Values</div>
+              </div>
+              <div style="text-align:center;padding:14px;background:var(--bg-secondary);border-radius:var(--radius)">
+                <div style="font-size:24px;font-weight:800;color:var(--accent-green)" id="clean-kpi-clean">—</div>
+                <div style="font-size:11px;color:var(--text-muted)">Clean Records</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         PAGE: QUALITY REPORT
+         ════════════════════════════════════════════════════════ -->
+    <div class="page" id="page-report">
+      <div class="page-content">
+
+        <!-- Empty state -->
+        <div id="report-empty" style="display:none">
+          <div class="empty-state">
+            <div class="empty-icon">📊</div>
+            <div class="empty-title">No Report Available</div>
+            <div class="empty-text" style="margin-bottom:20px">Upload a dataset and run cleaning operations to generate a quality report.</div>
+            <button class="btn btn-primary" onclick="Router.navigate('upload')">📤 Upload CSV</button>
+          </div>
+        </div>
+
+        <div id="report-content">
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+            <div class="section-title" style="margin-bottom:0">📈 Data Quality Report</div>
+            <div style="display:flex;gap:10px">
+              <button class="btn btn-ghost btn-sm" onclick="Report.load()">🔄 Refresh</button>
+              <button class="btn btn-success btn-sm" onclick="downloadFile('csv')" id="report-download-csv">⬇️ CSV</button>
+              <button class="btn btn-indigo btn-sm" onclick="downloadFile('excel')" id="report-download-excel">📊 Excel</button>
+              <button class="btn btn-purple btn-sm" onclick="downloadFile('pdf')" id="report-download-pdf">📄 PDF Report</button>
+            </div>
+          </div>
+
+          <!-- Before / After comparison -->
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-header">
+              <div class="card-title">📊 Before vs. After Comparison</div>
+            </div>
+            <div class="card-body" style="padding:0">
+              <table class="report-comparison-table" style="width:100%">
+                <thead>
+                  <tr>
+                    <th style="padding:12px 16px;background:var(--bg-table-head);font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px">Metric</th>
+                    <th style="padding:12px 16px;background:var(--bg-table-head);font-size:12px;font-weight:600;color:var(--accent-red);text-transform:uppercase;letter-spacing:0.5px">Before</th>
+                    <th style="padding:12px 16px;background:var(--bg-table-head);font-size:12px;font-weight:600;color:var(--accent-green);text-transform:uppercase;letter-spacing:0.5px">After</th>
+                    <th style="padding:12px 16px;background:var(--bg-table-head);font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px">Change</th>
+                  </tr>
+                </thead>
+                <tbody id="report-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Chart + Logs -->
+          <div class="report-grid">
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div class="chart-card-title">Visual Comparison</div>
+              </div>
+              <div class="chart-container" style="height:240px">
+                <canvas id="report-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📜 Cleaning History</div>
+              </div>
+              <div class="card-body" id="report-logs" style="max-height:240px;overflow-y:auto"></div>
+            </div>
+          </div>
+
+        </div><!-- /report-content -->
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /app-layout -->
+
+<!-- ════════════════════════════════════════════════════════════
+     MODAL: Add Record
+     ════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="add-record-modal" onclick="if(event.target===this)AddRecord.close()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">➕ Add New Record</div>
+      <button class="modal-close" onclick="AddRecord.close()">×</button>
+    </div>
+    <div id="add-record-fields"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="AddRecord.close()" id="cancel-add-btn">Cancel</button>
+      <button class="btn btn-primary" onclick="AddRecord.save()" id="save-add-btn">💾 Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     MODAL: Missing Values Strategy
+     ════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="missing-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <div class="modal-title">❓ Handle Missing Values</div>
+      <button class="modal-close" onclick="document.getElementById('missing-modal').classList.remove('open')">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Strategy</label>
+      <select class="form-select" id="missing-strategy" style="width:100%">
+        <option value="fill_empty">Fill with empty string</option>
+        <option value="fill_na">Fill with "N/A"</option>
+        <option value="drop_rows">Drop rows with missing values</option>
+      </select>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:8px;padding:10px;background:var(--bg-secondary);border-radius:var(--radius)">
+      💡 "Drop rows" will permanently remove records with any empty field. Use with caution.
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('missing-modal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-danger" onclick="Cleaning.runMissingStrategy()" id="run-missing-btn">🔧 Apply Strategy</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+<script>
+  // Sync clean-page KPIs with dashboard on page switch
+  document.querySelector('[data-page="cleaning"]').addEventListener('click', async () => {
+    const res = await fetch('/api/dashboard');
+    const json = await res.json();
+    if (json.data) {
+      document.getElementById('clean-kpi-total').textContent   = (json.data.total || 0).toLocaleString();
+      document.getElementById('clean-kpi-dups').textContent    = (json.data.duplicates || 0).toLocaleString();
+      document.getElementById('clean-kpi-missing').textContent = (json.data.missing || 0).toLocaleString();
+      document.getElementById('clean-kpi-clean').textContent   = (json.data.clean || 0).toLocaleString();
+    }
+  });
+</script>
+
+</body>
+</html>

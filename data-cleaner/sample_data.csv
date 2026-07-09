@@ -1,0 +1,26 @@
+id,name,email,phone,age,city,country,salary,date_joined,status
+1,Alice Johnson,alice@example.com,+1-555-0101,28,New York,USA,75000,2022-03-15,Active
+2,Bob Smith,bob.smith@gmail.com,555 0102,34,London, UK,82000,2021-07-22,Active
+3,Alice Johnson,alice@example.com,+1-555-0101,28,New York,USA,75000,2022-03-15,Active
+4,Carol White,carol.white@yahoo.com,,41,Paris,France,91000,15/08/2020,Active
+5,David Brown,david@notanemail,+44 20 7946 0958,29,Berlin,Germany,68000,20-01-2023,Inactive
+6,Eve Davis,eve.davis@example.com,+49-30-12345678,36,Tokyo,Japan,95000,2022-11-01,Active
+7,,frank.miller@outlook.com,+33 1 23 45 67 89,45,Sydney,Australia,,2019-05-10,Active
+8,Grace Lee,gracelee,+61 2 9876 5432,27,Toronto,Canada,72000,2023-02-28,Active
+9,Hank Wilson,hank.wilson@example.com,+1 416 555 0199,52,Mumbai,India,58000,10.03.2021,Active
+10,Iris Chen,iris.chen@example.com,+91-22-12345678,31,Shanghai,China,88000,2022-06-15,Active
+11,Jack Taylor,jack.taylor@gmail.com,,39,Dubai,UAE,105000,2020-12-01,Active
+12,Karen Moore,karen@example.com,+971 4 234 5678,44,Singapore,Singapore,98000,March 15, 2021,Active
+13,Liam Anderson,liam.anderson@example.com,+65 6234 5678,25,Seoul,South Korea,,2023-08-10,Inactive
+14,Mia Thomas,mia.thomas@yahoo.com,+82 2 1234 5678,38,Mexico City,Mexico,62000,2021-09-20,Active
+15,Noah Jackson,noah@invalid,+52 55 1234 5678,33,Buenos Aires,Argentina,55000,2022-01-07,Active
+16,  Olivia White  ,olivia.white@example.com,+54 11 1234 5678,29,Cape Town,South Africa,71000,2022-07-14,Active
+17,Peter Harris,peter.harris@example.com,+27 21 123 4567,47,Stockholm,Sweden,93000,2020-08-19,Active
+18,Quinn Martin,quinn@example.com,,55,Oslo,Norway,110000,19-04-2019,Active
+19,Rachel Lee,rachel.lee@example.com,+47 21 12 34 56,41,Copenhagen,Denmark,97000,2021-03-30,Active
+20,Sam Walker,sam.walker@gmail.com,+45 32 12 34 56,36,Helsinki,Finland,84000,2022-10-05,Active
+21,Alice Johnson,alice@example.com,+1-555-0101,28,New York,USA,75000,2022-03-15,Active
+22,Tina Hall,tina.hall@example.com,+358 9 1234 5678,30,Warsaw,Poland,67000,2023-04-12,Active
+23,Uma Scott,uma@,+48 22 123 45 67,43,Prague,Czech Republic,74000,2021-11-25,Active
+24,Victor Adams,victor.adams@example.com,+420 2 1234 5678,37,Vienna,Austria,86000,2022-05-08,Active
+25,Wendy Baker,wendy.baker@example.com,+43 1 234 5678,26,Zurich,Switzerland,120000,08/07/2023,Active
